@@ -60,6 +60,23 @@ TEST(Math, CompareFuzzy) {
     EXPECT_EQ(Alt::CompareFuzzy(0.0, 1e-7), -1);
 }
 
+TEST(Math, Matrix) {
+
+    Matrix44f32 matrix = Matrix44f32::FromTranslation(1.0f, 4.0f, 5.0f);
+
+    const Matrix44f32 matrix0 = matrix;
+    EXPECT_TRUE(matrix.GetCol(0).IsEqFuzzy(matrix0.GetCol(0)));
+    EXPECT_TRUE(matrix.GetCol(1).IsEqFuzzy(matrix0.GetCol(1)));
+    EXPECT_TRUE(matrix.GetCol(2).IsEqFuzzy(matrix0.GetCol(2)));
+    EXPECT_TRUE(matrix.GetCol(3).IsEqFuzzy(matrix0.GetCol(3)));
+
+    const Matrix44f32 matrix1 = std::move(matrix);
+    EXPECT_TRUE(matrix.GetCol(0).IsEqFuzzy(matrix1.GetCol(0)));
+    EXPECT_TRUE(matrix.GetCol(1).IsEqFuzzy(matrix1.GetCol(1)));
+    EXPECT_TRUE(matrix.GetCol(2).IsEqFuzzy(matrix1.GetCol(2)));
+    EXPECT_TRUE(matrix.GetCol(3).IsEqFuzzy(matrix1.GetCol(3)));
+}
+
 TEST(Math, SafeInv) {
 
     EXPECT_EQ(Alt::SafeInv(0.0f), 0.0f);

@@ -935,7 +935,7 @@ public:
 
             Reserve(size) iferr_return false;
 
-            const Memory::CloneFromFirstElementResult<T> result = Memory::FillCloneConstructObjectsFromFirstElement(
+            const Memory::FillCloneFromFirstElementResult<T> result = Memory::FillCloneConstructObjectsFromFirstElement(
                 m_pMemoryEnd, m_pMemoryBegin + size, val
             );
 

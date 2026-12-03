@@ -461,6 +461,14 @@ ALT_FORCE_INLINE constexpr T* ConstructDefaultObject(void* ptr) noexcept {
 }
 
 template <typename T>
+struct FillCloneFromFirstElementResult {
+
+    T* pDstObjectWhereCloneFailedOrEnd = nullptr;
+
+    bool isOk = true;
+};
+
+template <typename T>
 struct CloneFromFirstElementResult {
 
     T* pDstObjectWhereCloneFailedOrEnd = nullptr;
@@ -759,7 +767,7 @@ template <
     typename T,
     FillDefaultTrait TRAIT = 
         std::conditional_t<
-            std::is_trivially_copyable_v<T> && TypeTraits::is_scalar_v<T>,
+            std::is_trivially_constructible_v<T> && std::is_trivially_copyable_v<T> && TypeTraits::is_scalar_v<T>,
             FillDefault<FillDefaultTrait::Memset>,
             FillDefault<FillDefaultTrait::DefaultByElement>
         >::value
@@ -1136,7 +1144,7 @@ ALT_FORCE_INLINE constexpr void FillConstructDefaultObjects(T* __restrict pBegin
 
 template <typename DstT, typename SrcT,
     std::enable_if_t<std::is_constructible_v<DstT, const SrcT&>>* = nullptr>
-ALT_FORCE_INLINE constexpr CloneFromFirstElementResult<DstT> FillCopyConstructObjects(
+ALT_FORCE_INLINE constexpr FillCloneFromFirstElementResult<DstT> FillCopyConstructObjects(
     DstT* __restrict pDstBegin, DstT* __restrict pDstEnd, const SrcT& val
 ) noexcept {
 
@@ -1145,9 +1153,8 @@ ALT_FORCE_INLINE constexpr CloneFromFirstElementResult<DstT> FillCopyConstructOb
         _MemoryDetails::fill_construct_clone_objects_copy_v<DstT>
     >::FillCloneConstruct(pDstBegin, pDstEnd, val);
 
-    CloneFromFirstElementResult<DstT> result;
+    FillCloneFromFirstElementResult<DstT> result;
     result.pDstObjectWhereCloneFailedOrEnd = pResult;
-    result.pSrcObjectWhereCloneFailedOrEnd = reinterpret_cast<const DstT*>(Addressof(val) + 1);
     result.isOk = true;
 
     return result;
@@ -1155,7 +1162,7 @@ ALT_FORCE_INLINE constexpr CloneFromFirstElementResult<DstT> FillCopyConstructOb
 
 template <typename DstT, typename SrcT,
     std::enable_if_t<TypeTraits::is_only_clonable_to_from_v<DstT, const SrcT&> || std::is_constructible_v<DstT, const SrcT&>>* = nullptr>
-ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromFirstElementResult<DstT> FillCloneConstructObjectsFromFirstElement(
+ALT_NODISCARD ALT_FORCE_INLINE constexpr FillCloneFromFirstElementResult<DstT> FillCloneConstructObjectsFromFirstElement(
     DstT* __restrict pDstBegin, DstT* __restrict pDstEnd, const SrcT& val
 ) noexcept {
 
@@ -1164,9 +1171,8 @@ ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromFirstElementResult<DstT> FillC
         _MemoryDetails::fill_construct_clone_objects_clone_v<DstT>
     >::FillCloneConstruct(pDstBegin, pDstEnd, val);
 
-    CloneFromFirstElementResult<DstT> result;
+    FillCloneFromFirstElementResult<DstT> result;
     result.pDstObjectWhereCloneFailedOrEnd = pResult;
-    result.pSrcObjectWhereCloneFailedOrEnd = reinterpret_cast<const DstT*>(Addressof(val) + 1);
     result.isOk = pResult == pDstEnd;
 
     return result;
@@ -1174,7 +1180,7 @@ ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromFirstElementResult<DstT> FillC
 
 template <typename DstT, typename SrcT,
     std::enable_if_t<TypeTraits::is_only_clonable_to_from_v<DstT, const SrcT&> || std::is_constructible_v<DstT, const SrcT&>>* = nullptr>
-ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromLastElementResult<DstT> FillCloneConstructObjectsFromLastElement(
+ALT_NODISCARD ALT_FORCE_INLINE constexpr FillCloneFromFirstElementResult<DstT> FillCloneConstructObjectsFromLastElement(
     DstT* __restrict pDstBegin, DstT* __restrict pDstEnd, const SrcT& val
 ) noexcept {
 
@@ -1183,9 +1189,8 @@ ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromLastElementResult<DstT> FillCl
         _MemoryDetails::fill_construct_clone_objects_clone_v<DstT>
     >::FillCloneConstruct(pDstBegin, pDstEnd, val);
 
-    CloneFromLastElementResult<DstT> result;
+    FillCloneFromFirstElementResult<DstT> result;
     result.pDstObjectWhereCloneFailedOrBeginMinusOne = pResult;
-    result.pSrcObjectWhereCloneFailedOrBeginMinusOne = reinterpret_cast<const DstT*>(Addressof(val) - 1);
     result.isOk = pResult + 1 == pDstBegin;
 
     return result;
@@ -1212,7 +1217,7 @@ ALT_FORCE_INLINE constexpr DstT* FillCopyObjects(
 
 template <typename DstT, typename SrcT,
     std::enable_if_t<TypeTraits::is_only_clonable_to_from_v<DstT, const SrcT&> || std::is_assignable_v<DstT, const SrcT&>>* = nullptr>
-ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromFirstElementResult<DstT> FillCloneObjectsFromFirstElement(
+ALT_NODISCARD ALT_FORCE_INLINE constexpr FillCloneFromFirstElementResult<DstT> FillCloneObjectsFromFirstElement(
     DstT* __restrict pDstBegin, DstT* __restrict pDstEnd, const SrcT& val
 ) noexcept {
 
@@ -1221,9 +1226,8 @@ ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromFirstElementResult<DstT> FillC
         _MemoryDetails::fill_clone_objects_clone_v<DstT>
     >::FillClone(pDstBegin, pDstEnd, val);
 
-    CloneFromFirstElementResult<DstT> result;
+    FillCloneFromFirstElementResult<DstT> result;
     result.pDstObjectWhereCloneFailedOrEnd = pResult;
-    result.pSrcObjectWhereCloneFailedOrEnd = reinterpret_cast<const DstT*>(Addressof(val) + 1);
     result.isOk = pResult == pDstEnd;
 
     return result;
@@ -1231,7 +1235,7 @@ ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromFirstElementResult<DstT> FillC
 
 template <typename DstT, typename SrcT,
     std::enable_if_t<TypeTraits::is_only_clonable_to_from_v<DstT, const SrcT&> || std::is_assignable_v<DstT, const SrcT&>>* = nullptr>
-ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromLastElementResult<DstT> FillCloneObjectsFromLastElement(
+ALT_NODISCARD ALT_FORCE_INLINE constexpr FillCloneFromFirstElementResult<DstT> FillCloneObjectsFromLastElement(
     DstT* __restrict pDstBegin, DstT* __restrict pDstEnd, const SrcT& val
 ) noexcept {
 
@@ -1240,9 +1244,8 @@ ALT_NODISCARD ALT_FORCE_INLINE constexpr CloneFromLastElementResult<DstT> FillCl
         _MemoryDetails::fill_clone_objects_clone_v<DstT>
     >::FillClone(pDstBegin, pDstEnd, val);
 
-    CloneFromLastElementResult<DstT> result;
+    FillCloneFromFirstElementResult<DstT> result;
     result.pDstObjectWhereCloneFailedOrBeginMinusOne = pResult;
-    result.pSrcObjectWhereCloneFailedOrBeginMinusOne = reinterpret_cast<const DstT*>(Addressof(val) - 1);
     result.isOk = pResult + 1 == pDstBegin;
 
     return result;

@@ -2831,7 +2831,7 @@ public:
 
             T* pQueueBottomBegin = pQueueBegin + sizeBottom0;
             T* pQueueBottomEnd = pQueueBegin + sizeBottom1;
-            Memory::CloneFromFirstElementResult<T> result = Memory::FillCloneConstructObjectsFromFirstElement(
+            Memory::FillCloneFromFirstElementResult<T> result = Memory::FillCloneConstructObjectsFromFirstElement(
                 pQueueBottomBegin, pQueueBottomEnd, val
             );
 
@@ -3003,7 +3003,7 @@ public:
             const usize sizeTop = Min(sizeToConstruct, sizeTopCapacity);
 
             T* pQueueBeginTop = pQueueBegin - sizeTop;
-            Memory::CloneFromLastElementResult<T> result = Memory::FillCloneConstructObjectsFromLastElement(
+            Memory::FillCloneFromFirstElementResult<T> result = Memory::FillCloneConstructObjectsFromLastElement(
                 pQueueBeginTop, pQueueBegin, val
             );
 

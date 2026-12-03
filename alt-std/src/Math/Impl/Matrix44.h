@@ -21,7 +21,7 @@ namespace Math {
 template <typename T>
 class Quat;
 
-/*
+/**
  * Column Major
  */
 template <typename T>
@@ -190,7 +190,7 @@ public:
         return res;
     }
 
-    /*
+    /**
      * Right Hended we revert Z axis 
      */
     ALT_NODISCARD ALT_FORCE_INLINE constexpr static Matrix44 Ortho_LH_Z__1_1(const T left, const T right, const T bottom, const T top, const T zNear, const T zFar) noexcept {
@@ -311,6 +311,12 @@ public:
 
     ALT_NODISCARD ALT_FORCE_INLINE constexpr Matrix44() = default;
 
+    ALT_FORCE_INLINE constexpr Matrix44(Matrix44&&) noexcept = default;
+    ALT_FORCE_INLINE constexpr Matrix44& operator=(Matrix44&&) noexcept = default;
+
+    ALT_FORCE_INLINE constexpr Matrix44(const Matrix44&) noexcept = default;
+    ALT_FORCE_INLINE constexpr Matrix44& operator=(const Matrix44&) noexcept = default;
+
     ALT_NODISCARD ALT_FORCE_INLINE constexpr Matrix44(
         const T m00, const T m01, const T m02, const T m03,
         const T m10, const T m11, const T m12, const T m13,
@@ -345,41 +351,6 @@ public:
         m_Matrix[3][1] = c4.y;
         m_Matrix[3][2] = c4.z;
         m_Matrix[3][3] = c4.w;
-    }
-
-    ALT_FORCE_INLINE constexpr Matrix44(Matrix44&& mat) noexcept {
-
-        const T* ptr = Addressof(mat.m_Matrix[0][0]);
-        Memory::CopyObjectsNonOverlap(Addressof(m_Matrix[0][0]), ptr, ptr + 16);
-    }
-
-    ALT_FORCE_INLINE constexpr Matrix44& operator=(Matrix44&& mat) noexcept {
-
-        if (this == &mat) {
-            return *this;
-        }
-
-        const T* ptr = Addressof(mat.m_Matrix[0][0]);
-        Memory::CopyObjectsNonOverlap(Addressof(m_Matrix[0][0]), ptr, ptr + 16);
-
-        return *this;
-    }
-
-    ALT_FORCE_INLINE constexpr Matrix44(const Matrix44& mat) noexcept {
-
-        const T* ptr = Addressof(mat.m_Matrix[0][0]);
-        Memory::CopyObjectsNonOverlap(Addressof(m_Matrix[0][0]), ptr, ptr + 16);
-    }
-
-    ALT_FORCE_INLINE constexpr Matrix44& operator=(const Matrix44& mat) noexcept {
-
-        if (this == &mat) {
-            return *this;
-        }
-
-        const T* ptr = Addressof(mat.m_Matrix[0][0]);
-        Memory::CopyObjectsNonOverlap(Addressof(m_Matrix[0][0]), ptr, ptr + 16);
-        return *this;
     }
 
     ALT_NODISCARD ALT_FORCE_INLINE constexpr T Det() const noexcept {

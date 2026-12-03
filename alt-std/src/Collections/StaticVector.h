@@ -2035,7 +2035,7 @@ public:
                 return false;
             }
 
-            const Memory::CloneFromFirstElementResult<T> result = Memory::FillCloneConstructObjectsFromFirstElement(
+            const Memory::FillCloneFromFirstElementResult<T> result = Memory::FillCloneConstructObjectsFromFirstElement(
                 GetMemoryEnd(), GetMemoryBegin() + size, val
             );
 
@@ -2440,7 +2440,7 @@ public:
 
         StaticVector result{ Unitialized };
 
-        const Memory::CloneFromFirstElementResult<T> cloneResult = Memory::FillCloneConstructObjectsFromFirstElement(
+        const Memory::FillCloneFromFirstElementResult<T> cloneResult = Memory::FillCloneConstructObjectsFromFirstElement(
             result.GetMemoryBegin(), result.GetMemoryEnd(), val
         );
 
