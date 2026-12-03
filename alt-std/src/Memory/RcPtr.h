@@ -1265,20 +1265,6 @@ public:
 
     ALT_FORCE_INLINE RcPtr() noexcept = default;
 
-    template <typename RcMemoryLayoutControllerT = RcMemoryLayoutController,
-        std::enable_if_t<
-            std::is_same_v<RcMemoryLayoutControllerT, RcMemoryLayoutController> && std::is_default_constructible_v<RcMemoryLayoutControllerT>
-        >* = nullptr>
-    ALT_FORCE_INLINE RcPtr(StrongRef&& strongRef) noexcept
-        : Super(std::move(strongRef), RcMemoryLayoutControllerT{})
-    {}
-
-    template <typename RcMemoryLayoutControllerT = RcMemoryLayoutController,
-        std::enable_if_t<std::is_same_v<RcMemoryLayoutControllerT, RcMemoryLayoutController>>* = nullptr>
-    ALT_FORCE_INLINE RcPtr(StrongRef&& strongRef, RcMemoryLayoutControllerT&& controller) noexcept
-        : Super(std::move(strongRef), std::forward<RcMemoryLayoutControllerT>(controller))
-    {}
-
     ALT_FORCE_INLINE RcPtr(const RcPtr&) noexcept = default;
     ALT_FORCE_INLINE RcPtr& operator=(const RcPtr&) noexcept = default;
 
@@ -1291,7 +1277,8 @@ public:
 
     ALT_FORCE_INLINE RcPtr& operator=(std::nullptr_t) noexcept {
 
-        return Super::operator=(*this, nullptr);
+        static_cast<Super&>(*this) = nullptr;
+        return *this;
     }
 
     ALT_FORCE_INLINE ~RcPtr() noexcept {

@@ -310,12 +310,6 @@ public:
             return pMemory;
         }
 
-        const usize minSizeInBytes = GetMinElementsSizeInBytes();
-        const usize maxSizeInBytesReserved = GetMaxElementsSizeInBytesReserved();
-
-        const usize sizeInBytesPerfectForNextGrow = MulWrap(m_TotalSizeInBytes, GetGrowFactor());
-        const usize sizeInBytesPerfectGrow = Clamp(sizeInBytesPerfectForNextGrow, minSizeInBytes, maxSizeInBytesReserved);
-
         const bool isFirstAllocation = m_TotalSizeInBytes == 0;
         const usize sizeInBytesOnDemand = elementSizeOf + (isFirstAllocation ? elementAlignOf - 1 : 0) - m_AvailableSizeInBytes;
 
@@ -324,11 +318,16 @@ public:
             return nullptr;
         }
 
+        const usize minSizeInBytes = GetMinElementsSizeInBytes();
+        const usize maxSizeInBytesReserved = GetMaxElementsSizeInBytesReserved();
+
+        const usize sizeInBytesPerfectForNextGrow = MulWrap(m_TotalSizeInBytes, GetGrowFactor());
+        const usize sizeInBytesPerfectGrow = Max(sizeInBytesPerfectForNextGrow, minSizeInBytes);
         const usize totalSizeInBytesPerfectGrow = AddWrap(m_TotalSizeInBytes, sizeInBytesPerfectGrow, maxSizeInBytesReserved);
 
         totalSizeInBytes = totalSizeInBytesPerfectGrow >= totalSizeInBytes
             ? totalSizeInBytesPerfectGrow
-            : Max(Min(Memory::RoundUpToPageSizeWrap(totalSizeInBytes), maxSizeInBytesReserved), totalSizeInBytes);
+            : Max(Memory::RoundUpToPageSizeWrap(totalSizeInBytes, maxSizeInBytesReserved), totalSizeInBytes);
 
         return AllocateVirtualMemory(totalSizeInBytes);
     }
